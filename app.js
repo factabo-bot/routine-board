@@ -143,12 +143,35 @@ const CHRISTMAS_DRAGONS = [
   { key: 'ctd_reindeer', label: 'トナカイトマトドラゴン' },
 ];
 
-// 季節の見た目。設定で「自動・いつもハロウィン・いつもクリスマス・なし」から選ぶ
+// お正月のなかま（assets/newyear/<key>.png）。期間なし・いつでもむかえられる（12/13本人）
+const NEWYEAR_ZOO = [
+  { key: 'n_rabbit', label: 'はれぎうさぎ' },
+  { key: 'n_dog', label: 'ししまいいぬ' },
+  { key: 'n_fox', label: 'たこあげきつね' },
+  { key: 'n_cat', label: 'こままわしねこ' },
+  { key: 'n_bear', label: 'もちつきくま' },
+  { key: 'n_penguin', label: 'はごいたぺんぎん' },
+  { key: 'n_panda', label: 'かがみもちぱんだ' },
+  { key: 'n_sheep', label: 'えとのひつじ' },
+];
+// お正月ドラゴンと、同じ衣装のトマトドラゴン（かがみもちは本人の希望）
+// 絵がまだのものはコメントにしてある。できたらコメントを外す
+const NEWYEAR_DRAGONS = [
+  { key: 'nd_haregi', label: 'はれぎドラゴン' },
+  // { key: 'ntd_haregi', label: 'はれぎトマトドラゴン' },
+  { key: 'nd_shishimai', label: 'ししまいドラゴン' },
+  // { key: 'ntd_shishimai', label: 'ししまいトマトドラゴン' },
+  // { key: 'nd_kagami', label: 'かがみもちドラゴン' },
+  // { key: 'ntd_kagami', label: 'かがみもちトマトドラゴン' },
+];
+
+// 季節の見た目。設定で「自動・いつもハロウィン・いつもクリスマス・いつもお正月・なし」から選ぶ
 // mascot: その季節のマスコットの絵があるか（assets/<季節>/mascot-*.png）
 // ※ christmas の mascot は、絵の自動生成（christmas-art/auto_xmas.py）が4枚そろったら true にする
 const SEASONS = {
   halloween: { label: 'ハロウィン', period: '10/15〜10/31', mascot: true },
   christmas: { label: 'クリスマス', period: '12/1〜12/25', mascot: true },
+  newyear: { label: 'お正月', period: '12/26〜1/15', mascot: true },
 };
 // 古いデータ（seasonOff だけ持っている）も読めるようにする
 function seasonLook() {
@@ -164,11 +187,16 @@ function currentSeason() {
   const d = new Date();
   if (d.getMonth() === 9 && d.getDate() >= 15) return 'halloween';
   if (d.getMonth() === 11 && d.getDate() <= 25) return 'christmas';
+  if ((d.getMonth() === 11 && d.getDate() >= 26) || (d.getMonth() === 0 && d.getDate() <= 15)) return 'newyear';
   return null;
 }
 
 // 飾りエリアに置けるもの（動物とドラゴン）をkeyから引く
 function decoItem(key) {
+  const n = NEWYEAR_ZOO.find(function (x) { return x.key === key; });
+  if (n) return { key: key, label: n.label, src: 'assets/newyear/' + key + '.png', cost: ZOO_COST };
+  const nd = NEWYEAR_DRAGONS.find(function (x) { return x.key === key; });
+  if (nd) return { key: key, label: nd.label, src: 'assets/newyear/' + key + '.png', cost: DRAGON_COST };
   const c = CHRISTMAS_ZOO.find(function (x) { return x.key === key; });
   if (c) return { key: key, label: c.label, src: 'assets/christmas/' + key + '.png', cost: ZOO_COST };
   const cd = CHRISTMAS_DRAGONS.find(function (x) { return x.key === key; });
@@ -210,6 +238,8 @@ const BG_LIST = [
   { key: 'halloween', label: 'ハロウィンのよる', free: true, season: 'halloween' },
   // クリスマスの見た目のときに開くと無料でもらえる（絵ができたら自動生成スクリプトがコメントを外す）
   { key: 'christmas', label: 'クリスマスのよる', free: true, season: 'christmas' },
+  // お正月の見た目のときに開くと無料でもらえる
+  { key: 'newyear', label: 'おしょうがつ', free: true, season: 'newyear' },
 ];
 
 // ToDoファームの発展段階（assets/farm/<key>.png）。needは累計完了数
@@ -813,17 +843,18 @@ function renderZoo() {
   $('zoo-tab-animal').classList.toggle('active', zooTab === 'animal');
   $('zoo-tab-dragon').classList.toggle('active', zooTab === 'dragon');
   $('zoo-tab-bg').classList.toggle('active', zooTab === 'bg');
-  // いまの季節のシリーズは先頭。それ以外は、ふだんの仲間のあとにクリスマス→ハロウィン
+  // いまの季節のシリーズは先頭。それ以外は、ふだんの仲間のあとにお正月→クリスマス→ハロウィン
   const season = currentSeason();
-  function withSeason(base, hw, xm) {
-    if (season === 'halloween') return hw.concat(base, xm);
-    if (season === 'christmas') return xm.concat(base, hw);
-    return base.concat(xm, hw);
+  function withSeason(base, hw, xm, ny) {
+    const sets = { newyear: ny, christmas: xm, halloween: hw };
+    let list = sets[season] ? sets[season].concat(base) : base;
+    ['newyear', 'christmas', 'halloween'].forEach(function (k) { if (k !== season) list = list.concat(sets[k]); });
+    return list;
   }
   if (zooTab === 'animal') {
-    renderZooCollection(withSeason(ZOO_ANIMALS.concat(TOMATO_ZOO), HALLOWEEN_ZOO, CHRISTMAS_ZOO), 'どうぶつ');
+    renderZooCollection(withSeason(ZOO_ANIMALS.concat(TOMATO_ZOO), HALLOWEEN_ZOO, CHRISTMAS_ZOO, NEWYEAR_ZOO), 'どうぶつ');
   } else if (zooTab === 'dragon') {
-    renderZooCollection(withSeason(DRAGONS.concat(VEGGIE_DRAGONS), HALLOWEEN_DRAGONS, CHRISTMAS_DRAGONS), 'ドラゴン');
+    renderZooCollection(withSeason(DRAGONS.concat(VEGGIE_DRAGONS), HALLOWEEN_DRAGONS, CHRISTMAS_DRAGONS, NEWYEAR_DRAGONS), 'ドラゴン');
   }
   else renderZooBackgrounds();
 }

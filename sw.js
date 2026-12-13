@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'routine-board-v9';
+const CACHE = 'routine-board-v10';
 const ASSETS = [
   './',
   './index.html',
