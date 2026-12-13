@@ -160,9 +160,9 @@ const NEWYEAR_DRAGONS = [
   { key: 'nd_haregi', label: 'はれぎドラゴン' },
   // { key: 'ntd_haregi', label: 'はれぎトマトドラゴン' },
   { key: 'nd_shishimai', label: 'ししまいドラゴン' },
-  // { key: 'ntd_shishimai', label: 'ししまいトマトドラゴン' },
-  // { key: 'nd_kagami', label: 'かがみもちドラゴン' },
-  // { key: 'ntd_kagami', label: 'かがみもちトマトドラゴン' },
+  { key: 'ntd_shishimai', label: 'ししまいトマトドラゴン' },
+  { key: 'nd_kagami', label: 'かがみもちドラゴン' },
+  { key: 'ntd_kagami', label: 'かがみもちトマトドラゴン' },
 ];
 
 // 季節の見た目。設定で「自動・いつもハロウィン・いつもクリスマス・いつもお正月・なし」から選ぶ
