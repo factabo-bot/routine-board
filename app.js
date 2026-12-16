@@ -49,7 +49,9 @@ const ZOO_ANIMALS = [
 ];
 
 // どらごんずかん（assets/dragon/<key>.png）。動物より少し高め
-const DRAGON_COST = 25;
+// 12/16 本人：全部のドラゴンを25pt→15ptに。もう持っているドラゴンは25ptで引き続ける（残りを増やさない）
+const DRAGON_COST = 15;
+const DRAGON_COST_BEFORE = 25; // 値下げ前（買った値段の記録がないドラゴンはこの値段で買った）
 const DRAGONS = [
   { key: 'fire', label: 'ほのお' },
   { key: 'water', label: 'みず' },
@@ -196,23 +198,23 @@ function decoItem(key) {
   const n = NEWYEAR_ZOO.find(function (x) { return x.key === key; });
   if (n) return { key: key, label: n.label, src: 'assets/newyear/' + key + '.png', cost: ZOO_COST };
   const nd = NEWYEAR_DRAGONS.find(function (x) { return x.key === key; });
-  if (nd) return { key: key, label: nd.label, src: 'assets/newyear/' + key + '.png', cost: DRAGON_COST };
+  if (nd) return { key: key, label: nd.label, src: 'assets/newyear/' + key + '.png', cost: DRAGON_COST, dragon: true };
   const c = CHRISTMAS_ZOO.find(function (x) { return x.key === key; });
   if (c) return { key: key, label: c.label, src: 'assets/christmas/' + key + '.png', cost: ZOO_COST };
   const cd = CHRISTMAS_DRAGONS.find(function (x) { return x.key === key; });
-  if (cd) return { key: key, label: cd.label, src: 'assets/christmas/' + key + '.png', cost: DRAGON_COST };
+  if (cd) return { key: key, label: cd.label, src: 'assets/christmas/' + key + '.png', cost: DRAGON_COST, dragon: true };
   const h = HALLOWEEN_ZOO.find(function (x) { return x.key === key; });
   if (h) return { key: key, label: h.label, src: 'assets/halloween/' + key + '.png', cost: ZOO_COST };
   const hd = HALLOWEEN_DRAGONS.find(function (x) { return x.key === key; });
-  if (hd) return { key: key, label: hd.label, src: 'assets/halloween/' + key + '.png', cost: DRAGON_COST };
+  if (hd) return { key: key, label: hd.label, src: 'assets/halloween/' + key + '.png', cost: DRAGON_COST, dragon: true };
   const a = ZOO_ANIMALS.find(function (x) { return x.key === key; });
   if (a) return { key: key, label: a.label, src: 'assets/zoo/' + key + '.png', cost: ZOO_COST };
   const t = TOMATO_ZOO.find(function (x) { return x.key === key; });
   if (t) return { key: key, label: t.label, src: 'assets/tomato-zoo/' + key + '.png', cost: TOMATO_ZOO_COST };
   const d = DRAGONS.find(function (x) { return x.key === key; });
-  if (d) return { key: key, label: d.label + 'ドラゴン', src: 'assets/dragon/' + key + '.png', cost: DRAGON_COST };
+  if (d) return { key: key, label: d.label + 'ドラゴン', src: 'assets/dragon/' + key + '.png', cost: DRAGON_COST, dragon: true };
   const v = VEGGIE_DRAGONS.find(function (x) { return x.key === key; });
-  if (v) return { key: key, label: v.label + 'ドラゴン', src: 'assets/veggie/' + key + '.png', cost: DRAGON_COST };
+  if (v) return { key: key, label: v.label + 'ドラゴン', src: 'assets/veggie/' + key + '.png', cost: DRAGON_COST, dragon: true };
   return null;
 }
 
@@ -410,7 +412,8 @@ function defaultState() {
     memos: {},   // 日付 → その日のメモ
     todoLog: {}, // 日付 → その日に完了したToDo数（統計用）
     // どうぶつ（獲得済みkeyと飾り位置）＋背景（獲得済みkeyと選択中）
-    zoo: { owned: [], pos: {}, bgOwned: ['meadow'], bg: 'meadow' },
+    // paid: key → むかえたときの値段（12/16から記録。値段を変えても使ったポイントが変わらないように）
+    zoo: { owned: [], pos: {}, bgOwned: ['meadow'], bg: 'meadow', paid: {} },
     // ケーキチャレンジ（初期課題入り。「編集」でいつでも変更可能）
     challenge: {
       tasks: [
@@ -591,11 +594,15 @@ function zooEarnedPoints() {
 }
 
 function zooAvailablePoints() {
-  // 持っているもの（動物・ドラゴン）の値段を合算して引く
+  // 持っているもの（動物・ドラゴン）の値段を合算して引く。むかえたときの値段の記録があればそれを使う
   let spent = 0;
+  const paid = state.zoo.paid || {};
   state.zoo.owned.forEach(function (k) {
     const item = decoItem(k);
-    if (item) spent += item.cost;
+    if (!item) return;
+    if (typeof paid[k] === 'number') spent += paid[k];
+    else if (item.dragon) spent += DRAGON_COST_BEFORE;
+    else spent += item.cost;
   });
   // 無料の1枚目を除いた背景の購入分も差し引く
   const paidBg = (state.zoo.bgOwned || []).filter(function (k) {
@@ -792,6 +799,8 @@ function openZoom(key, from) {
       $('zoom-info').textContent = item.cost + 'pt でむかえられます（いま ' + pts + 'pt）';
       zoomAction = function () {
         state.zoo.owned.push(key);
+        state.zoo.paid = state.zoo.paid || {};
+        state.zoo.paid[key] = item.cost;
         state.zoo.pos[key] = zooRandomPos(decoPage);
         saveState();
         $('zoom-dialog').close();
