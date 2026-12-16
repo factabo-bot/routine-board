@@ -145,6 +145,27 @@ const CHRISTMAS_DRAGONS = [
   { key: 'ctd_reindeer', label: 'トナカイトマトドラゴン' },
 ];
 
+// マスコットのなかま（12/16本人：トマトとぶたも、季節の姿も全部）。絵はマスコットのものをそのまま使う
+// ふだんのぶたは体が透明な線画なので、体を白く塗った assets/mascot-zoo/pig.png を使う
+const MASCOT_ZOO = [
+  { key: 'm_normal', label: 'トマト（すわる）', src: 'assets/mascot-normal.png' },
+  { key: 'm_wave', label: 'トマト（てをふる）', src: 'assets/mascot-wave.png' },
+  { key: 'm_cheer', label: 'トマト（ばんざい）', src: 'assets/mascot-cheer.png' },
+  { key: 'm_pig', label: 'ぶた', src: 'assets/mascot-zoo/pig.png' },
+  { key: 'mh_normal', label: 'ハロウィントマト（すわる）', src: 'assets/halloween/mascot-normal.png' },
+  { key: 'mh_wave', label: 'ハロウィントマト（てをふる）', src: 'assets/halloween/mascot-wave.png' },
+  { key: 'mh_cheer', label: 'ハロウィントマト（ばんざい）', src: 'assets/halloween/mascot-cheer.png' },
+  { key: 'mh_pig', label: 'ハロウィンぶた', src: 'assets/halloween/mascot-pig.png' },
+  { key: 'mc_normal', label: 'クリスマストマト（すわる）', src: 'assets/christmas/mascot-normal.png' },
+  { key: 'mc_wave', label: 'クリスマストマト（てをふる）', src: 'assets/christmas/mascot-wave.png' },
+  { key: 'mc_cheer', label: 'クリスマストマト（ばんざい）', src: 'assets/christmas/mascot-cheer.png' },
+  { key: 'mc_pig', label: 'クリスマスぶた', src: 'assets/christmas/mascot-pig.png' },
+  { key: 'mn_normal', label: 'お正月トマト（すわる）', src: 'assets/newyear/mascot-normal.png' },
+  { key: 'mn_wave', label: 'お正月トマト（てをふる）', src: 'assets/newyear/mascot-wave.png' },
+  { key: 'mn_cheer', label: 'お正月トマト（ばんざい）', src: 'assets/newyear/mascot-cheer.png' },
+  { key: 'mn_pig', label: 'お正月ぶた', src: 'assets/newyear/mascot-pig.png' },
+];
+
 // お正月のなかま（assets/newyear/<key>.png）。期間なし・いつでもむかえられる（12/13本人）
 const NEWYEAR_ZOO = [
   { key: 'n_rabbit', label: 'はれぎうさぎ' },
@@ -195,6 +216,8 @@ function currentSeason() {
 
 // 飾りエリアに置けるもの（動物とドラゴン）をkeyから引く
 function decoItem(key) {
+  const m = MASCOT_ZOO.find(function (x) { return x.key === key; });
+  if (m) return { key: key, label: m.label, src: m.src, cost: ZOO_COST };
   const n = NEWYEAR_ZOO.find(function (x) { return x.key === key; });
   if (n) return { key: key, label: n.label, src: 'assets/newyear/' + key + '.png', cost: ZOO_COST };
   const nd = NEWYEAR_DRAGONS.find(function (x) { return x.key === key; });
@@ -861,7 +884,7 @@ function renderZoo() {
     return list;
   }
   if (zooTab === 'animal') {
-    renderZooCollection(withSeason(ZOO_ANIMALS.concat(TOMATO_ZOO), HALLOWEEN_ZOO, CHRISTMAS_ZOO, NEWYEAR_ZOO), 'どうぶつ');
+    renderZooCollection(withSeason(ZOO_ANIMALS.concat(TOMATO_ZOO, MASCOT_ZOO), HALLOWEEN_ZOO, CHRISTMAS_ZOO, NEWYEAR_ZOO), 'どうぶつ');
   } else if (zooTab === 'dragon') {
     renderZooCollection(withSeason(DRAGONS.concat(VEGGIE_DRAGONS), HALLOWEEN_DRAGONS, CHRISTMAS_DRAGONS, NEWYEAR_DRAGONS), 'ドラゴン');
   }
