@@ -160,17 +160,13 @@ const ROBOT_ZOO = [
   { key: 'r_tomato', label: 'じしゃくトマト' },
   { key: 'r_pig', label: 'ラジコンぶた' },
 ];
-// ロボットのドラゴン（ドリル・ジェット・じょうききかんしゃ・がったい×ふつう・トマト）。12/16本人
+// ロボットのドラゴン（ドリル・ジェット・じょうききかんしゃ・がったい）。12/16本人。トマト版は作らない（機械にするとトマトと分からない）
 // 絵は robot-art/auto_robot.py が Antigravity の枠が戻るたびに作り、できたものからコメントを外して公開する
 const ROBOT_DRAGONS = [
   { key: 'rd_drill', label: 'ドリルドラゴン' },
-  // { key: 'rtd_drill', label: 'ドリルトマトドラゴン' },
   // { key: 'rd_jet', label: 'ジェットドラゴン' },
-  // { key: 'rtd_jet', label: 'ジェットトマトドラゴン' },
   // { key: 'rd_steam', label: 'きかんしゃドラゴン' },
-  // { key: 'rtd_steam', label: 'きかんしゃトマトドラゴン' },
   // { key: 'rd_gattai', label: 'がったいドラゴン' },
-  // { key: 'rtd_gattai', label: 'がったいトマトドラゴン' },
 ];
 function robotSoon() {
   return todayStr() < ROBOT_RELEASE;
