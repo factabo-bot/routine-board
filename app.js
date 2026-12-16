@@ -833,7 +833,7 @@ function openZoom(key, from) {
   if (item.soon) {
     $('zoom-img').alt = '';
     $('zoom-name').textContent = '？？？';
-    $('zoom-info').textContent = 'ロボットのなかま。' + robotReleaseText() + ' に登場します';
+    $('zoom-info').textContent = 'Coming soon...　' + robotReleaseText() + ' に登場します';
   } else if (from === 'deco') {
     $('zoom-info').textContent = (decoPageOf(key) + 1) + 'ページにいます';
     act.textContent = 'ページを移す';
@@ -950,7 +950,7 @@ function renderZooCollection(list, kindLabel) {
     // もうすぐ登場：影だけ見せる（名前も出さない）
     if (item.soon) {
       cell.classList.add('soon');
-      cell.title = 'もうすぐ登場';
+      cell.title = 'Coming soon...';
       cell.dataset.key = x.key;
       img.alt = '';
     }

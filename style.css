@@ -750,13 +750,15 @@ span.sr-icon { font-size: 17px; line-height: 1; flex: 0 0 auto; }
 .zoo-cell.soon { opacity: 1; position: relative; background: #F4F4F0; border-style: dashed; }
 .zoo-cell.soon img, .zoom-img.soon { filter: brightness(0); opacity: .28; }
 .zoo-cell.soon::after {
-  content: 'もうすぐ';
+  content: 'Coming soon...';
   position: absolute;
   bottom: 3px;
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 10px;
+  font-size: 9px;
+  letter-spacing: -.2px;
+  white-space: nowrap;
   color: #6B6B66;
 }
 .zoo-tabs { margin: 10px 0 0; }
