@@ -160,6 +160,18 @@ const ROBOT_ZOO = [
   { key: 'r_tomato', label: 'じしゃくトマト' },
   { key: 'r_pig', label: 'ラジコンぶた' },
 ];
+// ロボットのドラゴン（ドリル・ジェット・じょうききかんしゃ・がったい×ふつう・トマト）。12/16本人
+// 絵は robot-art/auto_robot.py が Antigravity の枠が戻るたびに作り、できたものからコメントを外して公開する
+const ROBOT_DRAGONS = [
+  // { key: 'rd_drill', label: 'ドリルドラゴン' },
+  // { key: 'rtd_drill', label: 'ドリルトマトドラゴン' },
+  // { key: 'rd_jet', label: 'ジェットドラゴン' },
+  // { key: 'rtd_jet', label: 'ジェットトマトドラゴン' },
+  // { key: 'rd_steam', label: 'きかんしゃドラゴン' },
+  // { key: 'rtd_steam', label: 'きかんしゃトマトドラゴン' },
+  // { key: 'rd_gattai', label: 'がったいドラゴン' },
+  // { key: 'rtd_gattai', label: 'がったいトマトドラゴン' },
+];
 function robotSoon() {
   return todayStr() < ROBOT_RELEASE;
 }
@@ -241,6 +253,8 @@ function currentSeason() {
 function decoItem(key) {
   const r = ROBOT_ZOO.find(function (x) { return x.key === key; });
   if (r) return { key: key, label: r.label, src: 'assets/robot/' + key + '.png', cost: ZOO_COST, soon: robotSoon() };
+  const rd = ROBOT_DRAGONS.find(function (x) { return x.key === key; });
+  if (rd) return { key: key, label: rd.label, src: 'assets/robot/' + key + '.png', cost: DRAGON_COST, dragon: true, soon: robotSoon() };
   const m = MASCOT_ZOO.find(function (x) { return x.key === key; });
   if (m) return { key: key, label: m.label, src: m.src, cost: ZOO_COST };
   const n = NEWYEAR_ZOO.find(function (x) { return x.key === key; });
@@ -916,7 +930,7 @@ function renderZoo() {
   if (zooTab === 'animal') {
     renderZooCollection(withSeason(ROBOT_ZOO.concat(ZOO_ANIMALS, TOMATO_ZOO, MASCOT_ZOO), HALLOWEEN_ZOO, CHRISTMAS_ZOO, NEWYEAR_ZOO), 'どうぶつ');
   } else if (zooTab === 'dragon') {
-    renderZooCollection(withSeason(DRAGONS.concat(VEGGIE_DRAGONS), HALLOWEEN_DRAGONS, CHRISTMAS_DRAGONS, NEWYEAR_DRAGONS), 'ドラゴン');
+    renderZooCollection(withSeason(ROBOT_DRAGONS.concat(DRAGONS, VEGGIE_DRAGONS), HALLOWEEN_DRAGONS, CHRISTMAS_DRAGONS, NEWYEAR_DRAGONS), 'ドラゴン');
   }
   else renderZooBackgrounds();
 }
