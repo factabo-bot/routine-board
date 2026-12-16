@@ -145,6 +145,29 @@ const CHRISTMAS_DRAGONS = [
   { key: 'ctd_reindeer', label: 'トナカイトマトドラゴン' },
 ];
 
+// ロボットのなかま（assets/robot/<key>.png）。12/16本人：機械仕掛け・先に絵を作って「もうすぐ登場」に
+// ROBOT_RELEASE より前は、ずかんに黒い影だけ出し、むかえられない。ドラゴンは作り直し中（似ていてつまらない、と本人）
+const ROBOT_RELEASE = '2027-01-16';
+const ROBOT_ZOO = [
+  { key: 'r_rabbit', label: 'ぜんまいうさぎ' },
+  { key: 'r_cat', label: 'でんきねこ' },
+  { key: 'r_bear', label: 'レーザーくま' },
+  { key: 'r_dog', label: 'ミサイルいぬ' },
+  { key: 'r_penguin', label: 'でんげきぺんぎん' },
+  { key: 'r_owl', label: 'はぐるまフクロウ' },
+  { key: 'r_turtle', label: 'ぜんまいかめ' },
+  { key: 'r_mouse', label: 'ロボねずみ' },
+  { key: 'r_tomato', label: 'じしゃくトマト' },
+  { key: 'r_pig', label: 'ラジコンぶた' },
+];
+function robotSoon() {
+  return todayStr() < ROBOT_RELEASE;
+}
+function robotReleaseText() {
+  const d = parseDate(ROBOT_RELEASE);
+  return (d.getMonth() + 1) + '/' + d.getDate();
+}
+
 // マスコットのなかま（12/16本人：トマトとぶたも、季節の姿も全部）。絵はマスコットのものをそのまま使う
 // ふだんのぶたは体が透明な線画なので、体を白く塗った assets/mascot-zoo/pig.png を使う
 const MASCOT_ZOO = [
@@ -216,6 +239,8 @@ function currentSeason() {
 
 // 飾りエリアに置けるもの（動物とドラゴン）をkeyから引く
 function decoItem(key) {
+  const r = ROBOT_ZOO.find(function (x) { return x.key === key; });
+  if (r) return { key: key, label: r.label, src: 'assets/robot/' + key + '.png', cost: ZOO_COST, soon: robotSoon() };
   const m = MASCOT_ZOO.find(function (x) { return x.key === key; });
   if (m) return { key: key, label: m.label, src: m.src, cost: ZOO_COST };
   const n = NEWYEAR_ZOO.find(function (x) { return x.key === key; });
@@ -800,11 +825,16 @@ function openZoom(key, from) {
   $('zoom-img').src = item.src;
   $('zoom-img').alt = item.label;
   $('zoom-name').textContent = item.label;
+  $('zoom-img').classList.toggle('soon', !!item.soon);
   const act = $('zoom-action');
   act.hidden = true;
   act.disabled = false;
   zoomAction = null;
-  if (from === 'deco') {
+  if (item.soon) {
+    $('zoom-img').alt = '';
+    $('zoom-name').textContent = '？？？';
+    $('zoom-info').textContent = 'ロボットのなかま。' + robotReleaseText() + ' に登場します';
+  } else if (from === 'deco') {
     $('zoom-info').textContent = (decoPageOf(key) + 1) + 'ページにいます';
     act.textContent = 'ページを移す';
     act.hidden = false;
@@ -884,7 +914,7 @@ function renderZoo() {
     return list;
   }
   if (zooTab === 'animal') {
-    renderZooCollection(withSeason(ZOO_ANIMALS.concat(TOMATO_ZOO, MASCOT_ZOO), HALLOWEEN_ZOO, CHRISTMAS_ZOO, NEWYEAR_ZOO), 'どうぶつ');
+    renderZooCollection(withSeason(ROBOT_ZOO.concat(ZOO_ANIMALS, TOMATO_ZOO, MASCOT_ZOO), HALLOWEEN_ZOO, CHRISTMAS_ZOO, NEWYEAR_ZOO), 'どうぶつ');
   } else if (zooTab === 'dragon') {
     renderZooCollection(withSeason(DRAGONS.concat(VEGGIE_DRAGONS), HALLOWEEN_DRAGONS, CHRISTMAS_DRAGONS, NEWYEAR_DRAGONS), 'ドラゴン');
   }
@@ -895,13 +925,14 @@ function renderZoo() {
 function renderZooCollection(list, kindLabel) {
   const pts = zooAvailablePoints();
   const ownedCount = list.filter(function (x) { return state.zoo.owned.includes(x.key); }).length;
+  const ready = list.filter(function (x) { return !decoItem(x.key).soon; });
   // シリーズごとに値段が違うので、幅がある場合は範囲で示す
-  const costs = list.map(function (x) { return decoItem(x.key).cost; });
+  const costs = ready.map(function (x) { return decoItem(x.key).cost; });
   const lo = Math.min.apply(null, costs);
   const hi = Math.max.apply(null, costs);
   const costText = (lo === hi) ? (lo + 'pt') : (lo + '〜' + hi + 'pt');
   $('zoo-status').textContent =
-    'ポイント ' + pts + ' pt ・ なかま ' + ownedCount + ' / ' + list.length +
+    'ポイント ' + pts + ' pt ・ なかま ' + ownedCount + ' / ' + ready.length +
     '\nルーティン1つ達成で1pt。' + costText + 'で好きな' + kindLabel + 'をタップしてむかえられます。';
   const grid = $('zoo-grid');
   grid.className = 'zoo-grid';
@@ -916,6 +947,13 @@ function renderZooCollection(list, kindLabel) {
     img.src = item.src;
     img.alt = item.label;
     cell.appendChild(img);
+    // もうすぐ登場：影だけ見せる（名前も出さない）
+    if (item.soon) {
+      cell.classList.add('soon');
+      cell.title = 'もうすぐ登場';
+      cell.dataset.key = x.key;
+      img.alt = '';
+    }
     // 押したら大きく見せる。持っていなければ、その画面からむかえられる
     cell.addEventListener('click', function () { openZoom(x.key, 'zukan'); });
     grid.appendChild(cell);
