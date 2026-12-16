@@ -163,7 +163,7 @@ const ROBOT_ZOO = [
 // ロボットのドラゴン（ドリル・ジェット・じょうききかんしゃ・がったい×ふつう・トマト）。12/16本人
 // 絵は robot-art/auto_robot.py が Antigravity の枠が戻るたびに作り、できたものからコメントを外して公開する
 const ROBOT_DRAGONS = [
-  // { key: 'rd_drill', label: 'ドリルドラゴン' },
+  { key: 'rd_drill', label: 'ドリルドラゴン' },
   // { key: 'rtd_drill', label: 'ドリルトマトドラゴン' },
   // { key: 'rd_jet', label: 'ジェットドラゴン' },
   // { key: 'rtd_jet', label: 'ジェットトマトドラゴン' },
