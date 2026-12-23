@@ -164,7 +164,7 @@ const ROBOT_ZOO = [
 // 絵は robot-art/auto_robot.py が Antigravity の枠が戻るたびに作り、できたものからコメントを外して公開する
 const ROBOT_DRAGONS = [
   { key: 'rd_drill', label: 'ドリルドラゴン' },
-  // { key: 'rd_jet', label: 'ジェットドラゴン' },
+  { key: 'rd_jet', label: 'ジェットドラゴン' },
   { key: 'rd_steam', label: 'きかんしゃドラゴン' },
   { key: 'rd_gattai', label: 'がったいドラゴン' },
 ];
