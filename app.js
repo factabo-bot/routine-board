@@ -165,8 +165,8 @@ const ROBOT_ZOO = [
 const ROBOT_DRAGONS = [
   { key: 'rd_drill', label: 'ドリルドラゴン' },
   // { key: 'rd_jet', label: 'ジェットドラゴン' },
-  // { key: 'rd_steam', label: 'きかんしゃドラゴン' },
-  // { key: 'rd_gattai', label: 'がったいドラゴン' },
+  { key: 'rd_steam', label: 'きかんしゃドラゴン' },
+  { key: 'rd_gattai', label: 'がったいドラゴン' },
 ];
 function robotSoon() {
   return todayStr() < ROBOT_RELEASE;
