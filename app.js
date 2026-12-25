@@ -299,6 +299,9 @@ const BG_LIST = [
   { key: 'christmas', label: 'クリスマスのよる', free: true, season: 'christmas' },
   // お正月の見た目のときに開くと無料でもらえる
   { key: 'newyear', label: 'おしょうがつ', free: true, season: 'newyear' },
+  // ロボットのなかまと同じ日（ROBOT_RELEASE）に登場。それまでは影だけ
+  { key: 'robot_day', label: 'ロボットのまち（ひる）', robot: true },
+  { key: 'robot_night', label: 'ロボットのまち（よる）', robot: true },
 ];
 
 // ToDoファームの発展段階（assets/farm/<key>.png）。needは累計完了数
@@ -973,7 +976,7 @@ function renderZooBackgrounds() {
   const pts = zooAvailablePoints();
   const owned = state.zoo.bgOwned || [];
   $('zoo-status').textContent =
-    'ポイント ' + pts + ' pt ・ はいけい ' + owned.length + ' / ' + BG_LIST.length +
+    'ポイント ' + pts + ' pt ・ はいけい ' + owned.length + ' / ' + BG_LIST.filter(function (b) { return !(b.robot && robotSoon()); }).length +
     '\n' + BG_COST + 'ptで手に入ります。持っている背景はタップで着せかえ' +
     (decoPageCount() > 1 ? '（いま見ている' + (decoPage + 1) + 'ページ目の背景が変わります）。' : '。');
   const grid = $('zoo-grid');
@@ -988,8 +991,17 @@ function renderZooBackgrounds() {
     img.src = 'assets/bg/' + b.key + '.png';
     img.alt = b.label;
     cell.appendChild(img);
-    cell.appendChild(el('span', 'bg-label', b.label));
+    const soon = b.robot && robotSoon() && !has;
+    if (soon) {
+      cell.classList.add('soon');
+      img.alt = '';
+    }
+    cell.appendChild(el('span', 'bg-label', soon ? 'Coming soon...' : b.label));
     cell.addEventListener('click', function () {
+      if (soon) {
+        alert('Coming soon...　' + robotReleaseText() + ' に登場します');
+        return;
+      }
       if (has) {
         setDecoPageBg(decoPage, b.key);
         saveState();

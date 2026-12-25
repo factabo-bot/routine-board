@@ -788,6 +788,8 @@ span.sr-icon { font-size: 17px; line-height: 1; flex: 0 0 auto; }
   padding: 3px 2px;
   color: #333;
 }
+.bg-cell.soon { opacity: 1; background: #F4F4F0; border-style: dashed; }
+.bg-cell.soon img { filter: brightness(0); opacity: .28; }
 .bg-cell.owned { opacity: 1; }
 .bg-cell.using { border-color: #2FBF71; border-width: 2px; }
 .bg-cell.using .bg-label { background: #2FBF71; color: #fff; }
