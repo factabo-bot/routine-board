@@ -146,7 +146,7 @@ const CHRISTMAS_DRAGONS = [
 ];
 
 // ロボットのなかま（assets/robot/<key>.png）。12/16本人：機械仕掛け・先に絵を作って「もうすぐ登場」に
-// ROBOT_RELEASE より前は、ずかんに黒い影だけ出し、むかえられない。ドラゴンは作り直し中（似ていてつまらない、と本人）
+// ROBOT_RELEASE より前は、ずかんで絵と名前は見られるが、まだむかえられない（12/25本人：影だけをやめてオープンに）
 const ROBOT_RELEASE = '2027-01-16';
 const ROBOT_ZOO = [
   { key: 'r_rabbit', label: 'ぜんまいうさぎ' },
@@ -207,6 +207,12 @@ const NEWYEAR_ZOO = [
   { key: 'n_penguin', label: 'はごいたぺんぎん' },
   { key: 'n_panda', label: 'かがみもちぱんだ' },
   { key: 'n_sheep', label: 'えとのひつじ' },
+  { key: 'n_tanuki', label: 'だるまたぬき' },
+  { key: 'n_frog', label: 'かどまつかえる' },
+  { key: 'n_mouse', label: 'まねきねずみ' },
+  { key: 'n_squirrel', label: 'ふくぶくろりす' },
+  { key: 'n_bird', label: 'つるのことり' },
+  { key: 'n_turtle', label: 'ちょうじゅかめ' },
 ];
 // お正月ドラゴンと、同じ衣装のトマトドラゴン（かがみもちは本人の希望）
 const NEWYEAR_DRAGONS = [
@@ -216,6 +222,7 @@ const NEWYEAR_DRAGONS = [
   { key: 'ntd_shishimai', label: 'ししまいトマトドラゴン' },
   { key: 'nd_kagami', label: 'かがみもちドラゴン' },
   { key: 'ntd_kagami', label: 'かがみもちトマトドラゴン' },
+  { key: 'nd_daruma', label: 'だるまドラゴン' },
 ];
 
 // 季節の見た目。設定で「自動・いつもハロウィン・いつもクリスマス・いつもお正月・なし」から選ぶ
@@ -299,7 +306,7 @@ const BG_LIST = [
   { key: 'christmas', label: 'クリスマスのよる', free: true, season: 'christmas' },
   // お正月の見た目のときに開くと無料でもらえる
   { key: 'newyear', label: 'おしょうがつ', free: true, season: 'newyear' },
-  // ロボットのなかまと同じ日（ROBOT_RELEASE）に登場。それまでは影だけ
+  // ロボットのなかまと同じ日（ROBOT_RELEASE）から手に入る。それまでは見るだけ
   { key: 'robot_day', label: 'ロボットのまち（ひる）', robot: true },
   { key: 'robot_night', label: 'ロボットのまち（よる）', robot: true },
 ];
@@ -837,15 +844,12 @@ function openZoom(key, from) {
   $('zoom-img').src = item.src;
   $('zoom-img').alt = item.label;
   $('zoom-name').textContent = item.label;
-  $('zoom-img').classList.toggle('soon', !!item.soon);
   const act = $('zoom-action');
   act.hidden = true;
   act.disabled = false;
   zoomAction = null;
   if (item.soon) {
-    $('zoom-img').alt = '';
-    $('zoom-name').textContent = '？？？';
-    $('zoom-info').textContent = 'Coming soon...　' + robotReleaseText() + ' に登場します';
+    $('zoom-info').textContent = 'Coming soon...　' + robotReleaseText() + ' から ' + item.cost + 'pt でむかえられます';
   } else if (from === 'deco') {
     $('zoom-info').textContent = (decoPageOf(key) + 1) + 'ページにいます';
     act.textContent = 'ページを移す';
@@ -959,12 +963,10 @@ function renderZooCollection(list, kindLabel) {
     img.src = item.src;
     img.alt = item.label;
     cell.appendChild(img);
-    // もうすぐ登場：影だけ見せる（名前も出さない）
+    // もうすぐ登場：絵は見せて、いつからかを下に出す
     if (item.soon) {
       cell.classList.add('soon');
-      cell.title = 'Coming soon...';
-      cell.dataset.key = x.key;
-      img.alt = '';
+      cell.dataset.from = robotReleaseText() + 'から';
     }
     // 押したら大きく見せる。持っていなければ、その画面からむかえられる
     cell.addEventListener('click', function () { openZoom(x.key, 'zukan'); });
@@ -994,12 +996,12 @@ function renderZooBackgrounds() {
     const soon = b.robot && robotSoon() && !has;
     if (soon) {
       cell.classList.add('soon');
-      img.alt = '';
+      cell.dataset.from = robotReleaseText() + 'から';
     }
-    cell.appendChild(el('span', 'bg-label', soon ? 'Coming soon...' : b.label));
+    cell.appendChild(el('span', 'bg-label', b.label));
     cell.addEventListener('click', function () {
       if (soon) {
-        alert('Coming soon...　' + robotReleaseText() + ' に登場します');
+        alert('Coming soon...　「' + b.label + '」は ' + robotReleaseText() + ' から ' + BG_COST + 'pt で手に入ります');
         return;
       }
       if (has) {

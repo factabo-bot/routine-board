@@ -746,11 +746,11 @@ span.sr-icon { font-size: 17px; line-height: 1; flex: 0 0 auto; }
   border-width: 2px;
 }
 .zoo-cell img { width: 100%; height: 100%; object-fit: contain; }
-/* もうすぐ登場：黒い影だけ */
+/* もうすぐ登場：絵は見せて、いつからかを添える */
 .zoo-cell.soon { opacity: 1; position: relative; background: #F4F4F0; border-style: dashed; }
-.zoo-cell.soon img, .zoom-img.soon { filter: brightness(0); opacity: .28; }
+.zoo-cell.soon img { transform: translateY(-5px) scale(.85); }
 .zoo-cell.soon::after {
-  content: 'Coming soon...';
+  content: attr(data-from);
   position: absolute;
   bottom: 3px;
   left: 0;
@@ -788,8 +788,18 @@ span.sr-icon { font-size: 17px; line-height: 1; flex: 0 0 auto; }
   padding: 3px 2px;
   color: #333;
 }
-.bg-cell.soon { opacity: 1; background: #F4F4F0; border-style: dashed; }
-.bg-cell.soon img { filter: brightness(0); opacity: .28; }
+.bg-cell.soon { opacity: 1; background: #F4F4F0; border-style: dashed; position: relative; }
+.bg-cell.soon::after {
+  content: attr(data-from);
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .85);
+  color: #6B6B66;
+}
 .bg-cell.owned { opacity: 1; }
 .bg-cell.using { border-color: #2FBF71; border-width: 2px; }
 .bg-cell.using .bg-label { background: #2FBF71; color: #fff; }
