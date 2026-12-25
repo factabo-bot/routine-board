@@ -213,6 +213,8 @@ const NEWYEAR_ZOO = [
   { key: 'n_squirrel', label: 'ふくぶくろりす' },
   { key: 'n_bird', label: 'つるのことり' },
   { key: 'n_turtle', label: 'ちょうじゅかめ' },
+  { key: 'n_owl', label: 'おとしだまふくろう' },
+  { key: 'n_hedgehog', label: 'おせちはりねずみ' },
 ];
 // お正月ドラゴンと、同じ衣装のトマトドラゴン（かがみもちは本人の希望）
 const NEWYEAR_DRAGONS = [
@@ -223,6 +225,8 @@ const NEWYEAR_DRAGONS = [
   { key: 'nd_kagami', label: 'かがみもちドラゴン' },
   { key: 'ntd_kagami', label: 'かがみもちトマトドラゴン' },
   { key: 'nd_daruma', label: 'だるまドラゴン' },
+  { key: 'nd_takara', label: 'たからぶねドラゴン' },
+  { key: 'nd_tako', label: 'たつのたこドラゴン' },
 ];
 
 // 季節の見た目。設定で「自動・いつもハロウィン・いつもクリスマス・いつもお正月・なし」から選ぶ
@@ -306,6 +310,8 @@ const BG_LIST = [
   { key: 'christmas', label: 'クリスマスのよる', free: true, season: 'christmas' },
   // お正月の見た目のときに開くと無料でもらえる
   { key: 'newyear', label: 'おしょうがつ', free: true, season: 'newyear' },
+  { key: 'hatsumode', label: 'はつもうで' },
+  { key: 'kotatsu', label: 'こたつのおへや' },
   // ロボットのなかまと同じ日（ROBOT_RELEASE）から手に入る。それまでは見るだけ
   { key: 'robot_day', label: 'ロボットのまち（ひる）', robot: true },
   { key: 'robot_night', label: 'ロボットのまち（よる）', robot: true },
