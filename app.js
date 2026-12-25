@@ -52,6 +52,9 @@ const ZOO_ANIMALS = [
   { key: 'koala', label: 'コアラ' },
   { key: 'otter', label: 'らっこ' },
   { key: 'redpanda', label: 'レッサーパンダ' },
+  { key: 'elephant', label: 'ぞう' },
+  { key: 'alpaca', label: 'アルパカ' },
+  { key: 'axolotl', label: 'ウーパールーパー' },
 ];
 
 // どらごんずかん（assets/dragon/<key>.png）。動物より少し高め

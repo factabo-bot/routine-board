@@ -119,6 +119,9 @@ const ASSETS = [
   './assets/zoo/koala.png',
   './assets/zoo/otter.png',
   './assets/zoo/redpanda.png',
+  './assets/zoo/elephant.png',
+  './assets/zoo/alpaca.png',
+  './assets/zoo/axolotl.png',
 ];
 
 self.addEventListener('install', function (e) {
