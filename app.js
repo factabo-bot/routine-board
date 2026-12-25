@@ -841,6 +841,7 @@ function openZoom(key, from) {
   const item = decoItem(key);
   if (!item) return;
   const owned = state.zoo.owned.includes(key);
+  $('zoom-img').classList.remove('bg');
   $('zoom-img').src = item.src;
   $('zoom-img').alt = item.label;
   $('zoom-name').textContent = item.label;
@@ -876,6 +877,51 @@ function openZoom(key, from) {
         renderZoo();
         renderDeco();
       };
+    }
+  }
+  $('zoom-dialog').showModal();
+}
+
+// 背景を大きく見る（はいけいずかんから）
+function openBgZoom(b) {
+  const has = (state.zoo.bgOwned || []).includes(b.key);
+  const pts = zooAvailablePoints();
+  const act = $('zoom-action');
+  $('zoom-img').classList.add('bg');
+  $('zoom-img').src = 'assets/bg/' + b.key + '.png';
+  $('zoom-img').alt = b.label;
+  $('zoom-name').textContent = b.label;
+  act.hidden = true;
+  act.disabled = false;
+  zoomAction = null;
+  const wear = function () {
+    setDecoPageBg(decoPage, b.key);
+    saveState();
+    $('zoom-dialog').close();
+    renderZoo();
+    renderDeco();
+  };
+  if (has && decoPageBg(decoPage) === b.key) {
+    $('zoom-info').textContent = 'いま飾っています';
+  } else if (has) {
+    $('zoom-info').textContent = decoPageCount() > 1 ? (decoPage + 1) + 'ページ目の背景が変わります' : '持っています';
+    act.textContent = '着せかえる';
+    act.hidden = false;
+    zoomAction = wear;
+  } else if (b.robot && robotSoon()) {
+    $('zoom-info').textContent = 'Coming soon...　' + robotReleaseText() + ' から ' + BG_COST + 'pt で手に入ります';
+  } else if (b.season) {
+    const s = SEASONS[b.season];
+    $('zoom-info').textContent = s.label + 'の時期（' + s.period + '）にアプリを開くか、設定の「季節のかざり」で' + s.label + 'を選ぶともらえます';
+  } else {
+    act.textContent = '手に入れる（' + BG_COST + 'pt）';
+    act.hidden = false;
+    if (pts < BG_COST) {
+      $('zoom-info').textContent = 'あと ' + (BG_COST - pts) + 'pt で手に入ります（いま ' + pts + 'pt）';
+      act.disabled = true;
+    } else {
+      $('zoom-info').textContent = BG_COST + 'pt で手に入ります（いま ' + pts + 'pt）';
+      zoomAction = function () { state.zoo.bgOwned.push(b.key); wear(); };
     }
   }
   $('zoom-dialog').showModal();
@@ -979,7 +1025,7 @@ function renderZooBackgrounds() {
   const owned = state.zoo.bgOwned || [];
   $('zoo-status').textContent =
     'ポイント ' + pts + ' pt ・ はいけい ' + owned.length + ' / ' + BG_LIST.filter(function (b) { return !(b.robot && robotSoon()); }).length +
-    '\n' + BG_COST + 'ptで手に入ります。持っている背景はタップで着せかえ' +
+    '\n' + BG_COST + 'ptで手に入ります。タップで大きく見て、持っている背景は着せかえできます' +
     (decoPageCount() > 1 ? '（いま見ている' + (decoPage + 1) + 'ページ目の背景が変わります）。' : '。');
   const grid = $('zoo-grid');
   grid.className = 'zoo-grid bg-grid';
@@ -999,33 +1045,8 @@ function renderZooBackgrounds() {
       cell.dataset.from = robotReleaseText() + 'から';
     }
     cell.appendChild(el('span', 'bg-label', b.label));
-    cell.addEventListener('click', function () {
-      if (soon) {
-        alert('Coming soon...　「' + b.label + '」は ' + robotReleaseText() + ' から ' + BG_COST + 'pt で手に入ります');
-        return;
-      }
-      if (has) {
-        setDecoPageBg(decoPage, b.key);
-        saveState();
-        renderZoo();
-        renderDeco();
-        return;
-      }
-      if (b.season) {
-        alert(SEASONS[b.season].label + 'の時期（' + SEASONS[b.season].period + '）にアプリを開くか、設定の「季節のかざり」で' + SEASONS[b.season].label + 'を選ぶともらえます');
-        return;
-      }
-      if (zooAvailablePoints() < BG_COST) {
-        alert('ポイントが足りません（' + BG_COST + 'pt 必要）');
-        return;
-      }
-      if (!confirm('「' + b.label + '」を ' + BG_COST + 'pt で手に入れますか？')) return;
-      state.zoo.bgOwned.push(b.key);
-      setDecoPageBg(decoPage, b.key);
-      saveState();
-      renderZoo();
-      renderDeco();
-    });
+    // 押したら大きく見せる。着せかえも、手に入れるのも、その画面から
+    cell.addEventListener('click', function () { openBgZoom(b); });
     grid.appendChild(cell);
   });
 }
