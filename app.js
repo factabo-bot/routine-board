@@ -46,6 +46,12 @@ const ZOO_ANIMALS = [
   { key: 'chicken', label: 'にわとり' },
   { key: 'duck', label: 'あひる' },
   { key: 'mouse', label: 'ねずみ' },
+  // 12/25 新しい動物（本人「ベースが違うやつ」）
+  { key: 'capybara', label: 'カピバラ' },
+  { key: 'seal', label: 'あざらし' },
+  { key: 'koala', label: 'コアラ' },
+  { key: 'otter', label: 'らっこ' },
+  { key: 'redpanda', label: 'レッサーパンダ' },
 ];
 
 // どらごんずかん（assets/dragon/<key>.png）。動物より少し高め
