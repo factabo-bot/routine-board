@@ -209,10 +209,9 @@ const NEWYEAR_ZOO = [
   { key: 'n_sheep', label: 'えとのひつじ' },
 ];
 // お正月ドラゴンと、同じ衣装のトマトドラゴン（かがみもちは本人の希望）
-// 絵がまだのものはコメントにしてある。できたらコメントを外す
 const NEWYEAR_DRAGONS = [
   { key: 'nd_haregi', label: 'はれぎドラゴン' },
-  // { key: 'ntd_haregi', label: 'はれぎトマトドラゴン' },
+  { key: 'ntd_haregi', label: 'はれぎトマトドラゴン' },
   { key: 'nd_shishimai', label: 'ししまいドラゴン' },
   { key: 'ntd_shishimai', label: 'ししまいトマトドラゴン' },
   { key: 'nd_kagami', label: 'かがみもちドラゴン' },
