@@ -1,7 +1,7 @@
 'use strict';
 
 // ========== 定数 ==========
-const APP_VERSION = '4.0';
+const APP_VERSION = '4.1';
 const STORAGE_KEY = 'routine-board-data';
 const COLOR_VALUES = {
   white: '#FFFFFF',
@@ -573,6 +573,103 @@ function routineIconEl(r, cls) {
   return el('span', cls, r.icon || '・');
 }
 
+// ========== ルーティンの動画 ==========
+// 動画リンクつきのマスは「押す＝YouTubeを開く」「長押し＝チェックを付け外し」。
+// 動画を開いたことは端末に控えておき、アプリに戻ってきたらチェックするか聞く。
+// 再生中にAndroidがアプリを閉じても聞けるよう、メモリではなくlocalStorageに置く
+const VIDEO_PENDING_KEY = 'routine-board-video';
+const VIDEO_ASK_MS = 24 * 60 * 60 * 1000; // これより前に開いた動画のことは聞かない
+const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'];
+
+// YouTubeのリンクだけを受け付けて整える。共有でタイトルごと貼られた文からも取り出す。違えばnull
+function youtubeUrl(text) {
+  const s = String(text || '').trim();
+  const found = s.match(/https?:\/\/[^\s"'<>「」（）]+/i);
+  let u;
+  try { u = new URL(found ? found[0] : 'https://' + s); } catch (e) { return null; }
+  if (!YOUTUBE_HOSTS.includes(u.hostname) || u.pathname === '/') return null;
+  u.protocol = 'https:';
+  return u.href;
+}
+
+function openVideo(dateStr, r) {
+  // もうチェック済みなら見返すだけなので、戻ってきても聞かない
+  if (checksFor(dateStr).includes(r.id)) {
+    localStorage.removeItem(VIDEO_PENDING_KEY);
+  } else {
+    localStorage.setItem(VIDEO_PENDING_KEY, JSON.stringify({ id: r.id, date: dateStr, at: Date.now() }));
+  }
+  window.open(youtubeUrl(r.link), '_blank', 'noopener');
+}
+
+// 聞く必要のある控えだけを返す（古い・消えたルーティン・チェック済みなら控えを捨てる）
+function pendingVideo() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(VIDEO_PENDING_KEY)); } catch (e) {}
+  if (!p) return null;
+  const r = state.routines.find(function (x) { return x.id === p.id; });
+  if (!r || Date.now() - p.at > VIDEO_ASK_MS || checksFor(p.date).includes(p.id)) {
+    localStorage.removeItem(VIDEO_PENDING_KEY);
+    return null;
+  }
+  return { id: p.id, date: p.date, title: r.title };
+}
+
+function askVideoCheck() {
+  const p = pendingVideo();
+  const d = $('video-dialog');
+  if (!p) { if (d.open) d.close(); return; }
+  $('video-dialog-name').textContent = '「' + p.title + '」' +
+    (p.date === todayStr() ? '' : ' ' + jpDateLabel(parseDate(p.date)) + 'の分');
+  if (!d.open) d.showModal();
+}
+
+$('video-yes').addEventListener('click', function () {
+  const p = pendingVideo();
+  if (p) toggleCheck(p.date, p.id);
+  $('video-dialog').close();
+});
+$('video-no').addEventListener('click', function () { $('video-dialog').close(); });
+// 「いいえ」でも端末の戻る操作でも、答えたものとして控えを消す
+$('video-dialog').addEventListener('close', function () { localStorage.removeItem(VIDEO_PENDING_KEY); });
+
+// マスの長押し。指が動いたらスクロールとみなしてやめる
+const LONG_PRESS_MS = 500;
+let pressTimer = null;
+let longPressed = false; // 長押しのあとに続くclickで動画を開かないための印
+
+function enableLongPress(cell, onLongPress) {
+  let sx = 0, sy = 0;
+  const cancel = function () { clearTimeout(pressTimer); };
+  cell.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) return;
+    sx = e.clientX;
+    sy = e.clientY;
+    pressTimer = setTimeout(function () {
+      longPressed = true;
+      onLongPress();
+    }, LONG_PRESS_MS);
+  });
+  cell.addEventListener('pointermove', function (e) {
+    if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 10) cancel();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { cell.addEventListener(t, cancel); });
+}
+
+// 長押しで盤面を描き直すとマスが入れ替わるので、盤面全体で受ける
+$('board-grid').addEventListener('pointerdown', function () {
+  clearTimeout(pressTimer);
+  longPressed = false;
+}, true);
+$('board-grid').addEventListener('click', function (e) {
+  if (!longPressed) return;
+  longPressed = false;
+  e.stopPropagation();
+}, true);
+$('board-grid').addEventListener('contextmenu', function (e) {
+  if (e.target.closest('.has-video')) e.preventDefault();
+});
+
 // ========== 盤面 ==========
 function routinesForDate(dateStr) {
   const wd = parseDate(dateStr).getDay();
@@ -642,7 +739,15 @@ function renderGrid() {
     cell.appendChild(routineIconEl(r, 'icon'));
     cell.appendChild(el('span', 'title', r.title));
     cell.appendChild(el('span', 'check', '✓'));
-    cell.addEventListener('click', function () { toggleCheck(selectedDate, r.id); });
+    if (youtubeUrl(r.link)) {
+      const date = selectedDate;
+      cell.classList.add('has-video');
+      cell.appendChild(el('span', 'play'));
+      cell.addEventListener('click', function () { openVideo(date, r); });
+      enableLongPress(cell, function () { toggleCheck(date, r.id); });
+    } else {
+      cell.addEventListener('click', function () { toggleCheck(selectedDate, r.id); });
+    }
     grid.appendChild(cell);
   });
 
@@ -1566,7 +1671,8 @@ function renderRoutineList() {
     li.appendChild(routineIconEl(r, 'routine-icon'));
     const info = el('div', 'routine-info');
     info.appendChild(el('div', 'routine-title', r.title));
-    info.appendChild(el('div', 'routine-meta', (r.time ? r.time + '　' : '') + daysSummary(r.days)));
+    info.appendChild(el('div', 'routine-meta', (r.time ? r.time + '　' : '') + daysSummary(r.days) +
+      (youtubeUrl(r.link) ? '　動画あり' : '')));
     li.appendChild(info);
 
     const btns = el('div', 'routine-btns');
@@ -1629,6 +1735,7 @@ function openRoutineDialog(id) {
   $('routine-dialog-title').textContent = r ? 'ルーティンを編集' : 'ルーティンを追加';
   $('rf-title').value = r ? r.title : '';
   $('rf-time').value = r && r.time ? r.time : '';
+  $('rf-link').value = r && r.link ? r.link : '';
   dlgColor = r ? r.color : 'yellow';
   dlgDays = r ? r.days.slice() : [0, 1, 2, 3, 4, 5, 6];
   // 旧絵文字アイコンの編集時は未選択のまま＝保存しても元の絵文字を維持
@@ -1697,12 +1804,19 @@ $('routine-form').addEventListener('submit', function (e) {
   const title = $('rf-title').value.trim();
   if (!title) return;
   if (dlgDays.length === 0) { alert('曜日を1つ以上選んでください'); return; }
+  const linkText = $('rf-link').value.trim();
+  const link = linkText ? youtubeUrl(linkText) : null;
+  if (linkText && !link) {
+    alert('YouTubeの動画のリンクではないようです。\nYouTubeの「共有」→「リンクをコピー」で貼ってください。');
+    return;
+  }
   const existing = editingId ? state.routines.find(function (x) { return x.id === editingId; }) : null;
   const data = {
     title: title,
     icon: dlgIcon || (existing ? existing.icon : 'calendar'),
     color: dlgColor,
     time: $('rf-time').value || null,
+    link: link,
     days: dlgDays.slice().sort(function (a, b) { return a - b; }),
   };
   if (existing) {
@@ -1877,6 +1991,7 @@ document.addEventListener('visibilitychange', function () {
   const active = document.querySelector('.tab-btn.active');
   showView(active ? active.dataset.view : 'board');
   renderBackupBanner();
+  askVideoCheck();
 });
 
 // 日次自動バックアップ（直近2世代を端末内に保存）
@@ -2010,3 +2125,4 @@ $('farm-pig').appendChild(mascotImg('pig'));
 $('header-sub').textContent = jpDateLabel(new Date());
 showView('board');
 renderBackupBanner();
+askVideoCheck();

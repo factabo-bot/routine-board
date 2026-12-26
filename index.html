@@ -263,11 +263,25 @@
     </label>
     <span class="field-label">曜日</span>
     <div id="rf-days" class="day-picks"></div>
+    <label>YouTubeのリンク（任意）
+      <input id="rf-link" type="text" inputmode="url" placeholder="https://youtu.be/..." autocomplete="off" aria-describedby="rf-link-hint">
+    </label>
+    <p id="rf-link-hint" class="link-hint">マスを押すと動画が開き、戻るとチェックするか聞きます。長押しなら動画を開かずにチェックを付け外しできます。</p>
     <div class="dialog-buttons">
       <button type="button" id="rf-cancel" class="btn">キャンセル</button>
       <button type="submit" class="btn btn-primary">保存</button>
     </div>
   </form>
+</dialog>
+
+<!-- 動画から戻ってきたときの確認ダイアログ -->
+<dialog id="video-dialog" class="video-dialog">
+  <p id="video-dialog-name" class="video-name"></p>
+  <h2>チェックをつけますか？</h2>
+  <div class="dialog-buttons">
+    <button type="button" id="video-no" class="btn">いいえ</button>
+    <button type="button" id="video-yes" class="btn btn-primary">はい</button>
+  </div>
 </dialog>
 
 <!-- どうぶつずかんダイアログ -->
